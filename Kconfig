@@ -1,0 +1,62 @@
+menu "ESP-OS cron scheduler"
+
+config ESPOS_CRON_AUTOSTART
+    bool "Start cron during ESP-OS boot"
+    default y
+    help
+        Enable the legacy SDK boot initializer for custom applications.
+        Built-in Minimal/Full applications instead let Aspect explicitly create
+        the core-0 dispatcher and worker pool after SDK readiness. The start()
+        API remains available independently of this legacy autostart option.
+
+config ESPOS_CRON_CAPACITY
+    int "Maximum registered cron jobs"
+    range 1 128
+    default 32
+    help
+        Includes stopped jobs awaiting removal. All registry storage is static.
+
+config ESPOS_CRON_QUEUE_LENGTH
+    int "Maximum pending cron callbacks"
+    range 1 ESPOS_CRON_CAPACITY
+    default 16
+
+config ESPOS_CRON_WORKERS
+    int "Lower-priority cron callback workers"
+    range 1 4
+    default 1
+    help
+        Callbacks from different jobs may run concurrently with multiple workers.
+        One job never overlaps itself. Callback stacks are statically reserved.
+
+config ESPOS_CRON_PRIORITY
+    int "Core-0 dispatcher priority"
+    range 3 24
+    default 20
+
+config ESPOS_CRON_WORKER_PRIORITY
+    int "Callback worker priority"
+    range 1 2
+    default 2
+
+config ESPOS_CRON_STACK_BYTES
+    int "Dispatcher stack bytes"
+    range 2048 16384
+    default 4096
+
+config ESPOS_CRON_WORKER_STACK_BYTES
+    int "Stack bytes per callback worker"
+    range 2048 65536
+    default 4096
+    help
+        Size for your largest callback; callbacks must return normally.
+
+config ESPOS_CRON_CLOCK_CHECK_MS
+    int "Maximum wall-clock recheck interval in milliseconds"
+    range 100 60000
+    default 1000
+    help
+        Calendar jobs wake at least this often to detect SNTP/time changes.
+        An idle scheduler with no active calendar jobs sleeps indefinitely.
+
+endmenu
